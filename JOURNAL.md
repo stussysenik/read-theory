@@ -28,3 +28,11 @@ new entry marking the old one superseded.
   reader text and review screens screenshotted and matched against the mock;
   Chrome console clean. `npm run check` green: typecheck clean, 39/39 tests pass.
 - Undo: revert this commit; the mock deletes on its own folder.
+
+## 2026-11-16 — production config follows the design
+
+- `app.json` still forced `userInterfaceStyle: light` and the old paper hex on
+  the Android adaptive icon. Changed to `automatic` and `#fcfcfc`, otherwise
+  the token-level dark appearance could never reach a native device.
+- Evidence: `npm run check` exit 0, 39/39 tests; `npx expo config --type public`
+  prints `userInterfaceStyle: 'automatic'` and `backgroundColor: '#fcfcfc'`.
