@@ -1,18 +1,25 @@
 import { Platform, Pressable, ScrollView, StyleSheet, Text, View, type ViewStyle } from 'react-native';
 import type { ReactNode } from 'react';
 
-import { MEASURE, colors, radius, shadow, space, type } from './tokens';
+import {
+  LAYOUT,
+  RADII,
+  colors,
+  spacing,
+  typeStyle,
+} from './tokens';
 
 /**
- * A small component set, not a design system.
+ * A small primitive set, not a design system.
  *
- * Everything here exists because at least two screens needed it. Anything used
- * once lives in its screen, which keeps this file readable for the next agent.
+ * The system forbids cards: separation is space and one hairline. Everything
+ * here exists because at least two screens needed it; anything used once lives
+ * in its screen.
  */
 
 export function Screen({
   children,
-  maxWidth = MEASURE * 20,
+  maxWidth = LAYOUT.content,
   padded = true,
 }: {
   children: ReactNode;
@@ -21,19 +28,20 @@ export function Screen({
 }) {
   return (
     <ScrollView
-      style={{ flex: 1, backgroundColor: colors.bg }}
+      style={{ flex: 1, backgroundColor: colors.canvas }}
       contentContainerStyle={{
-        paddingHorizontal: padded ? space.lg : 0,
-        paddingVertical: space.lg,
+        paddingHorizontal: padded ? LAYOUT.gutter : 0,
+        paddingVertical: LAYOUT.gutter,
         alignItems: 'center',
       }}
       keyboardShouldPersistTaps="handled"
     >
-      <View style={{ width: '100%', maxWidth }}>{children}</View>
+      <View style={{ width: '100%', maxWidth: Math.min(maxWidth, LAYOUT.content) }}>{children}</View>
     </ScrollView>
   );
 }
 
+/** Hairline-separated section. Replaces the old card everywhere. */
 export function Card({
   children,
   style,
@@ -43,12 +51,30 @@ export function Card({
   style?: ViewStyle;
   tone?: 'surface' | 'sunken' | 'accent';
 }) {
-  const background =
-    tone === 'accent' ? colors.accentSoft : tone === 'sunken' ? colors.surfaceSunken : colors.surface;
-  return (
-    <View style={[styles.card, { backgroundColor: background }, style]}>{children}</View>
-  );
+  const toneStyle =
+    tone === 'accent'
+      ? { borderLeftWidth: 2, borderLeftColor: colors.text, paddingLeft: spacing(3) }
+      : tone === 'sunken'
+        ? { backgroundColor: colors.surface, padding: spacing(4), borderTopWidth: 0 }
+        : null;
+  return <View style={[styles.section, toneStyle, style]}>{children}</View>;
 }
+
+/** One 60pt row; the shelf and the vocabulary list are rows, not cards. */
+export function Row({
+  children,
+  style,
+  last = false,
+}: {
+  children: ReactNode;
+  style?: ViewStyle;
+  last?: boolean;
+}) {
+  return <View style={[styles.row, last ? styles.rowLast : null, style]}>{children}</View>;
+}
+
+const BUTTON_VARIANTS = ['primary', 'secondary', 'ghost', 'danger', 'solid', 'outline', 'quiet'] as const;
+export type ButtonVariant = (typeof BUTTON_VARIANTS)[number];
 
 export function Button({
   label,
@@ -60,16 +86,19 @@ export function Button({
 }: {
   label: string;
   onPress: () => void;
-  variant?: 'primary' | 'secondary' | 'ghost' | 'danger';
+  variant?: ButtonVariant;
   disabled?: boolean;
   hint?: string;
   compact?: boolean;
 }) {
   const palette = {
-    primary: { bg: colors.accent, border: colors.accent, text: '#FFFFFF' },
-    secondary: { bg: colors.surface, border: colors.line, text: colors.ink },
-    ghost: { bg: 'transparent', border: 'transparent', text: colors.inkSoft },
-    danger: { bg: colors.dangerSoft, border: 'transparent', text: colors.danger },
+    primary: { bg: colors.inverse, border: colors.inverse, text: colors.onInverse },
+    solid: { bg: colors.inverse, border: colors.inverse, text: colors.onInverse },
+    secondary: { bg: 'transparent', border: colors.borderStrong, text: colors.text },
+    outline: { bg: 'transparent', border: colors.borderStrong, text: colors.text },
+    ghost: { bg: 'transparent', border: 'transparent', text: colors.textMuted },
+    quiet: { bg: 'transparent', border: 'transparent', text: colors.textMuted },
+    danger: { bg: 'transparent', border: colors.borderStrong, text: colors.text },
   }[variant];
 
   return (
@@ -84,17 +113,16 @@ export function Button({
         {
           backgroundColor: palette.bg,
           borderColor: palette.border,
-          opacity: disabled ? 0.4 : 1,
-          transform: [{ translateY: pressed ? 1 : 0 }],
-          ...(Platform.OS === 'web' && pressed && !disabled ? { opacity: 0.85 } : null),
+          opacity: disabled ? 0.4 : pressed ? 0.72 : 1,
         },
       ]}
     >
-      <Text style={[styles.buttonLabel, { color: palette.text }]}>{label}</Text>
+      <Text style={[typeStyle('label'), { color: palette.text }]}>{label}</Text>
     </Pressable>
   );
 }
 
+/** Quiet outlined tag. Correctness is ink and type, never green or red. */
 export function Pill({
   label,
   tone = 'neutral',
@@ -102,15 +130,27 @@ export function Pill({
   label: string;
   tone?: 'neutral' | 'accent' | 'gold' | 'danger';
 }) {
-  const palette = {
-    neutral: { bg: colors.surfaceSunken, text: colors.inkSoft },
-    accent: { bg: colors.accentSoft, text: colors.accentInk },
-    gold: { bg: colors.goldSoft, text: '#7A5A0F' },
-    danger: { bg: colors.dangerSoft, text: colors.danger },
-  }[tone];
+  const inverse = tone === 'accent';
   return (
-    <View style={[styles.pill, { backgroundColor: palette.bg }]}>
-      <Text style={[styles.pillLabel, { color: palette.text }]}>{label}</Text>
+    <View
+      style={{
+        height: 20,
+        paddingHorizontal: spacing(1),
+        justifyContent: 'center',
+        borderRadius: RADII.xs,
+        borderWidth: 1,
+        borderColor: inverse ? colors.inverse : colors.borderStrong,
+        backgroundColor: inverse ? colors.inverse : 'transparent',
+      }}
+    >
+      <Text
+        style={[
+          typeStyle('micro'),
+          { color: inverse ? colors.onInverse : colors.textMuted, textTransform: 'lowercase' },
+        ]}
+      >
+        {label}
+      </Text>
     </View>
   );
 }
@@ -118,13 +158,12 @@ export function Pill({
 export function ProgressBar({ value, tone = 'accent' }: { value: number; tone?: 'accent' | 'gold' }) {
   const clamped = Math.max(0, Math.min(1, Number.isFinite(value) ? value : 0));
   return (
-    <View style={styles.track} accessibilityRole="progressbar" accessibilityValue={{ now: Math.round(clamped * 100), min: 0, max: 100 }}>
-      <View
-        style={[
-          styles.fill,
-          { width: `${clamped * 100}%`, backgroundColor: tone === 'gold' ? colors.gold : colors.accent },
-        ]}
-      />
+    <View
+      style={styles.track}
+      accessibilityRole="progressbar"
+      accessibilityValue={{ now: Math.round(clamped * 100), min: 0, max: 100 }}
+    >
+      <View style={[styles.fill, { width: `${clamped * 100}%`, backgroundColor: colors.text }]} />
     </View>
   );
 }
@@ -133,7 +172,7 @@ export function Kbd({ children }: { children: string }) {
   if (Platform.OS !== 'web') return null;
   return (
     <View style={styles.kbd}>
-      <Text style={styles.kbdLabel}>{children}</Text>
+      <Text style={[typeStyle('micro', 'mono'), { color: colors.textMuted }]}>{children}</Text>
     </View>
   );
 }
@@ -147,12 +186,56 @@ export function Heading({
   level?: 1 | 2 | 3;
   style?: object;
 }) {
-  const size = level === 1 ? 30 : level === 2 ? 21 : 17;
+  const variant = level === 1 ? 'statement' : level === 2 ? 'heading' : 'title';
   return (
     <Text
       accessibilityRole="header"
+      style={[typeStyle(variant), { color: colors.text }, style]}
+    >
+      {children}
+    </Text>
+  );
+}
+
+/** The signature composition: a 56pt tabular numeral and a quiet label. */
+export function Stat({
+  value,
+  label,
+  style,
+}: {
+  value: string;
+  label: string;
+  style?: object;
+}) {
+  return (
+    <View style={style}>
+      <Text style={[typeStyle('numeral'), { color: colors.text, fontVariant: ['tabular-nums'] }]}>{value}</Text>
+      <Text style={[typeStyle('micro'), { color: colors.textMuted, marginTop: spacing(1) }]}>{label}</Text>
+    </View>
+  );
+}
+
+export function Body({
+  children,
+  tone = 'soft',
+  size,
+  style,
+}: {
+  children: ReactNode;
+  tone?: 'ink' | 'soft' | 'faint';
+  size?: number;
+  style?: object;
+}) {
+  const color = tone === 'ink' ? colors.text : colors.textMuted;
+  const base = typeStyle('body');
+  return (
+    <Text
       style={[
-        { fontFamily: type.serif, fontSize: size, color: colors.ink, letterSpacing: -0.3, lineHeight: size * 1.25 },
+        base,
+        {
+          color,
+          ...(size != null ? { fontSize: size, lineHeight: size + 6 } : null),
+        },
         style,
       ]}
     >
@@ -161,29 +244,16 @@ export function Heading({
   );
 }
 
-export function Body({
-  children,
-  tone = 'soft',
-  size = 15,
-  style,
-}: {
-  children: ReactNode;
-  tone?: 'ink' | 'soft' | 'faint';
-  size?: number;
-  style?: object;
-}) {
-  const color = tone === 'ink' ? colors.ink : tone === 'faint' ? colors.inkFaint : colors.inkSoft;
-  return <Text style={[{ fontFamily: type.sans, fontSize: size, color, lineHeight: size * 1.55 }, style]}>{children}</Text>;
-}
-
 export function Eyebrow({ children }: { children: ReactNode }) {
   return (
-    <Text style={styles.eyebrow}>{children}</Text>
+    <Text style={[typeStyle('micro'), { color: colors.textMuted, textTransform: 'lowercase' }]}>
+      {children}
+    </Text>
   );
 }
 
 export function Divider({ style }: { style?: ViewStyle }) {
-  return <View style={[{ height: 1, backgroundColor: colors.line }, style]} />;
+  return <View style={[{ height: LAYOUT.hairline, backgroundColor: colors.border }, style]} />;
 }
 
 export function EmptyState({
@@ -196,65 +266,53 @@ export function EmptyState({
   action?: ReactNode;
 }) {
   return (
-    <Card tone="sunken" style={{ alignItems: 'center', paddingVertical: space.xxl }}>
-      <Text style={{ fontFamily: type.serif, fontSize: 20, color: colors.ink, marginBottom: space.sm }}>{title}</Text>
+    <View style={{ paddingVertical: spacing(8) }}>
+      <Text style={[typeStyle('statement'), { color: colors.text }]}>{title}</Text>
       <Text
-        style={{
-          fontFamily: type.sans,
-          fontSize: 14,
-          color: colors.inkSoft,
-          textAlign: 'center',
-          maxWidth: 320,
-          lineHeight: 22,
-          marginBottom: space.lg,
-        }}
+        style={[
+          typeStyle('body'),
+          { color: colors.textMuted, maxWidth: LAYOUT.content - 80, marginTop: spacing(2) },
+        ]}
       >
         {body}
       </Text>
-      {action}
-    </Card>
+      {action ? <View style={{ marginTop: spacing(6) }}>{action}</View> : null}
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  card: {
-    borderRadius: radius.lg,
-    borderWidth: 1,
-    borderColor: colors.line,
-    padding: space.lg,
-    ...shadow,
+  section: {
+    borderTopWidth: LAYOUT.hairline,
+    borderTopColor: colors.border,
+    paddingVertical: spacing(4),
   },
+  row: {
+    minHeight: LAYOUT.row,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing(3),
+    borderTopWidth: LAYOUT.hairline,
+    borderTopColor: colors.border,
+    paddingVertical: spacing(2),
+  },
+  rowLast: { borderBottomWidth: LAYOUT.hairline, borderBottomColor: colors.border },
   button: {
-    borderRadius: radius.md,
+    minHeight: LAYOUT.control,
+    paddingHorizontal: spacing(4),
     borderWidth: 1,
-    paddingHorizontal: space.lg,
-    paddingVertical: 11,
+    borderRadius: RADII.sm,
     alignItems: 'center',
     justifyContent: 'center',
-    minHeight: 44,
   },
-  buttonCompact: { paddingVertical: 6, paddingHorizontal: space.md, minHeight: 34 },
-  buttonLabel: { fontFamily: type.sans, fontSize: 14, fontWeight: '600', letterSpacing: 0.1 },
-  pill: { borderRadius: radius.pill, paddingHorizontal: 9, paddingVertical: 3, alignSelf: 'flex-start' },
-  pillLabel: { fontFamily: type.sans, fontSize: 11, fontWeight: '600', letterSpacing: 0.4, textTransform: 'uppercase' },
-  track: { height: 5, borderRadius: radius.pill, backgroundColor: colors.surfaceSunken, overflow: 'hidden', width: '100%' },
-  fill: { height: '100%', borderRadius: radius.pill },
+  buttonCompact: { minHeight: 34, paddingHorizontal: spacing(3) },
+  track: { height: 2, backgroundColor: colors.border, width: '100%' },
+  fill: { height: 2 },
   kbd: {
     borderWidth: 1,
-    borderColor: colors.line,
-    borderBottomWidth: 2,
-    borderRadius: radius.sm,
-    paddingHorizontal: 5,
+    borderColor: colors.borderStrong,
+    borderRadius: RADII.xs,
+    paddingHorizontal: spacing(1),
     paddingVertical: 1,
-    backgroundColor: colors.surface,
-  },
-  kbdLabel: { fontFamily: type.mono, fontSize: 11, color: colors.inkSoft },
-  eyebrow: {
-    fontFamily: type.sans,
-    fontSize: 11,
-    fontWeight: '700',
-    letterSpacing: 1.1,
-    textTransform: 'uppercase',
-    color: colors.inkFaint,
   },
 });

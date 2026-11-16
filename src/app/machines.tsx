@@ -2,8 +2,8 @@ import { router } from 'expo-router';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { MACHINES, machineSummary } from '../domain/machines';
-import { Body, Button, Card, Eyebrow, Heading, Pill, Screen } from '../ui/components';
-import { colors, radius, space, type } from '../ui/tokens';
+import { Body, Button, Card, Divider, Eyebrow, Heading, Pill, Screen } from '../ui/components';
+import { colors, space, typeStyle } from '../ui/tokens';
 
 /**
  * The machine inspector.
@@ -23,7 +23,7 @@ export default function MachinesScreen() {
           <Eyebrow>State machines</Eyebrow>
           <Heading>{MACHINES.length} explicit flows</Heading>
         </View>
-        <Button label="Library" variant="ghost" onPress={() => router.replace('/')} />
+        <Button label="library" variant="quiet" onPress={() => router.replace('/')} />
       </View>
 
       <Body style={{ marginTop: space.sm }}>
@@ -40,11 +40,12 @@ export default function MachinesScreen() {
             </View>
             <Body size={13} style={{ marginTop: 4 }}>{machine.title}</Body>
 
-            <View style={{ marginTop: space.md, gap: 6 }}>
+            <Divider style={{ marginTop: space.md }} />
+            <View style={{ gap: 0 }}>
               {machine.states.map((state) => (
                 <View key={state.status} style={styles.row}>
-                  <Text style={styles.state}>{state.status}</Text>
-                  <Text style={styles.events}>
+                  <Text style={[typeStyle('micro', 'mono'), { color: colors.text }]}>{state.status}</Text>
+                  <Text style={[typeStyle('micro', 'mono'), { color: colors.textMuted }]}>
                     {state.accepts.length === 0 ? 'terminal' : state.accepts.join(' · ')}
                   </Text>
                 </View>
@@ -65,9 +66,8 @@ const styles = StyleSheet.create({
     gap: space.md,
     paddingVertical: 5,
     borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: colors.line,
+    borderTopColor: colors.border,
     alignItems: 'baseline',
   },
-  state: { fontFamily: type.mono, fontSize: 12, color: colors.accentInk, width: 96 },
-  events: { fontFamily: type.mono, fontSize: 11, color: colors.inkFaint, flex: 1, lineHeight: 17 },
+
 });

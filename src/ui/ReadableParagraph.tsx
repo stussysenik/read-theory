@@ -13,7 +13,7 @@ import { colors, type } from './tokens';
 export function ReadableParagraph({
   text,
   onWord,
-  size = 19,
+  size = 17,
 }: {
   text: string;
   onWord: (word: string) => void;
@@ -25,11 +25,11 @@ export function ReadableParagraph({
     <Text
       selectable
       style={{
-        fontFamily: type.serif,
+        fontFamily: type.sans,
         fontSize: size,
-        lineHeight: size * 1.62,
-        color: colors.ink,
-        marginBottom: 16,
+        lineHeight: 27,
+        color: colors.text,
+        marginBottom: 24,
       }}
     >
       {tokens.map((token, index) => {

@@ -33,7 +33,7 @@ import {
   Pill,
   ProgressBar,
 } from '../../ui/components';
-import { colors, MEASURE, radius, space, type } from '../../ui/tokens';
+import { colors, LAYOUT, RADII, spacing, typeStyle } from '../../ui/tokens';
 import { useKeyboard } from '../../ui/useKeyboard';
 
 /**
@@ -316,9 +316,9 @@ export default function ReaderScreen() {
       <View style={styles.centered}>
         <UICard>
           <Heading level={2}>This book could not open</Heading>
-          <Body style={{ marginTop: space.sm }}>{error ?? 'Unknown error.'}</Body>
-          <View style={{ marginTop: space.lg }}>
-            <Button label="Back to library" onPress={() => router.replace('/')} />
+          <Body style={{ marginTop: spacing(2) }}>{error ?? 'Unknown error.'}</Body>
+          <View style={{ marginTop: spacing(4) }}>
+            <Button label="back to library" onPress={() => router.replace('/')} />
           </View>
         </UICard>
       </View>
@@ -326,16 +326,16 @@ export default function ReaderScreen() {
   }
 
   return (
-    <View style={{ flex: 1, backgroundColor: colors.bg }}>
+    <View style={{ flex: 1, backgroundColor: colors.canvas }}>
       <View style={styles.topBar}>
         <View style={styles.topBarInner}>
-          <Pressable onPress={() => router.replace('/')} accessibilityRole="button" accessibilityLabel="Back to library">
-            <Text style={styles.back}>← Library</Text>
+          <Pressable onPress={() => router.replace('/')} accessibilityRole="button" accessibilityLabel="back to library">
+            <Text style={styles.back}>← library</Text>
           </Pressable>
           <View style={{ flex: 1, minWidth: 0, alignItems: 'center' }}>
             <Text numberOfLines={1} style={styles.bookTitle}>{book.title}</Text>
             <Text style={styles.bookMeta}>
-              Segment {(segment.sequenceIndex + 1).toString()} of {segments.length}
+              segment {(segment.sequenceIndex + 1).toString()} of {segments.length}
               {segment.chapterTitle ? ` · ${segment.chapterTitle}` : ''}
             </Text>
           </View>
@@ -361,17 +361,17 @@ export default function ReaderScreen() {
           <ReaderBody>
             {session.state.status === 'primer' ? (
               <View>
-                <Eyebrow>Before you read</Eyebrow>
+                <Eyebrow>before you read</Eyebrow>
                 <Heading level={2} style={{ marginTop: 6 }}>{payload.primer.hook}</Heading>
 
-                <UICard tone="accent" style={{ marginTop: space.lg }}>
-                  <Eyebrow>Guiding question</Eyebrow>
+                <UICard tone="accent" style={{ marginTop: spacing(4) }}>
+                  <Eyebrow>guiding question</Eyebrow>
                   <Body tone="ink" size={16} style={{ marginTop: 6 }}>{payload.primer.guidingQuestion}</Body>
                 </UICard>
 
-                <View style={{ marginTop: space.xl }}>
-                  <Eyebrow>Words to carry in</Eyebrow>
-                  <View style={{ gap: space.sm, marginTop: space.md }}>
+                <View style={{ marginTop: spacing(6) }}>
+                  <Eyebrow>words to carry in</Eyebrow>
+                  <View style={{ gap: spacing(2), marginTop: spacing(3) }}>
                     {payload.primer.vocabulary.map((entry) => (
                       <Pressable
                         key={entry.term}
@@ -388,13 +388,13 @@ export default function ReaderScreen() {
                       </Pressable>
                     ))}
                     {payload.primer.vocabulary.length === 0 ? (
-                      <Body size={13} tone="faint">No vocabulary flagged for this segment.</Body>
+                      <Body size={13} tone="faint">no vocabulary flagged for this segment.</Body>
                     ) : null}
                   </View>
                 </View>
 
-                <View style={{ marginTop: space.xl, flexDirection: 'row', gap: space.sm, alignItems: 'center' }}>
-                  <Button label="Begin reading" onPress={() => session.send({ type: 'BEGIN' })} />
+                <View style={{ marginTop: spacing(6), flexDirection: 'row', gap: spacing(2), alignItems: 'center' }}>
+                  <Button label="begin reading" onPress={() => session.send({ type: 'BEGIN' })} />
                   <Body size={12} tone="faint">
                     {segment.wordCount} words · about {Math.max(1, Math.round(segment.wordCount / 200))} min
                   </Body>
@@ -404,8 +404,8 @@ export default function ReaderScreen() {
 
             {session.state.status === 'reading' ? (
               <View>
-                <Eyebrow>Reading</Eyebrow>
-                <Heading level={2} style={{ marginTop: 6, marginBottom: space.lg }}>
+                <Eyebrow>reading</Eyebrow>
+                <Heading level={2} style={{ marginTop: 6, marginBottom: spacing(4) }}>
                   {segment.chapterTitle ?? 'This segment'}
                 </Heading>
 
@@ -413,12 +413,12 @@ export default function ReaderScreen() {
                   <View key={`p-${paragraphIndex}`}>
                     <ReadableParagraph text={paragraph} onWord={setDefWord} />
                     {paragraphIndex === checkpointAfter && paragraphs.length > 2 ? (
-                      <UICard tone="sunken" style={{ marginBottom: space.lg }}>
-                        <Eyebrow>Pause &amp; predict</Eyebrow>
+                      <UICard tone="sunken" style={{ marginBottom: spacing(4) }}>
+                        <Eyebrow>pause &amp; predict</Eyebrow>
                         <Body size={14} style={{ marginTop: 6 }}>{payload.checkpoint.prompt}</Body>
-                        <View style={{ marginTop: space.md }}>
+                        <View style={{ marginTop: spacing(3) }}>
                           <Button
-                            label="Check my prediction"
+                            label="check my prediction"
                             variant="secondary"
                             compact
                             onPress={() =>
@@ -431,11 +431,11 @@ export default function ReaderScreen() {
                   </View>
                 ))}
 
-                <Divider style={{ marginVertical: space.lg }} />
-                <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: space.md, flexWrap: 'wrap' }}>
-                  <Body size={12} tone="faint">Tap any word for a definition.</Body>
+                <Divider style={{ marginVertical: spacing(4) }} />
+                <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: spacing(3), flexWrap: 'wrap' }}>
+                  <Body size={12} tone="faint">tap any word for a definition.</Body>
                   <Button
-                    label="I’m done — check me"
+                    label="done — check me"
                     onPress={() => session.send({ type: 'REACH_CHECKPOINT', paragraph: paragraphs.length - 1 })}
                   />
                 </View>
@@ -444,16 +444,16 @@ export default function ReaderScreen() {
 
             {session.state.status === 'checkpoint' ? (
               <View>
-                <Eyebrow>Checkpoint</Eyebrow>
-                <Heading level={2} style={{ marginTop: 6 }}>Hold the thought</Heading>
-                <Body style={{ marginTop: space.sm }}>{payload.checkpoint.prompt}</Body>
+                <Eyebrow>checkpoint</Eyebrow>
+                <Heading level={2} style={{ marginTop: 6 }}>hold the thought</Heading>
+                <Body style={{ marginTop: spacing(2) }}>{payload.checkpoint.prompt}</Body>
 
-                <UICard style={{ marginTop: space.lg }}>
-                  <Eyebrow>Complete the sentence</Eyebrow>
-                  <Body tone="ink" size={17} style={{ marginTop: 8, fontFamily: type.serif }}>
+                <UICard style={{ marginTop: spacing(4) }}>
+                  <Eyebrow>complete the sentence</Eyebrow>
+                  <Body tone="ink" size={17} style={{ marginTop: 8 }}>
                     {payload.checkpoint.cloze.sentence}
                   </Body>
-                  <View style={{ gap: space.sm, marginTop: space.md }}>
+                  <View style={{ gap: spacing(2), marginTop: spacing(3) }}>
                     {payload.checkpoint.cloze.options.map((option, optionIndex) => {
                       const chosen = revealedCloze === optionIndex;
                       const correct = option === payload.checkpoint.cloze.answer;
@@ -468,7 +468,7 @@ export default function ReaderScreen() {
                             show && chosen && !correct ? styles.optionWrong : null,
                           ]}
                         >
-                          <Text style={styles.optionText}>{option}</Text>
+                          <Text style={[styles.optionText, show && chosen && !correct ? styles.optionTextWrong : null]}>{option}</Text>
                           {show && correct ? <Pill label="correct" tone="accent" /> : null}
                         </Pressable>
                       );
@@ -479,20 +479,20 @@ export default function ReaderScreen() {
                   </View>
                 </UICard>
 
-                <View style={{ marginTop: space.lg }}>
-                  <Eyebrow>Your prediction (optional)</Eyebrow>
+                <View style={{ marginTop: spacing(4) }}>
+                  <Eyebrow>your prediction (optional)</Eyebrow>
                   <TextInput
                     value={prediction}
                     onChangeText={setPrediction}
-                    placeholder="Where does the author go next?"
-                    placeholderTextColor={colors.inkFaint}
+                    placeholder="where does the author go next?"
+                    placeholderTextColor={colors.textMuted}
                     multiline
                     style={styles.textArea}
                   />
                 </View>
 
-                <View style={{ marginTop: space.lg, flexDirection: 'row', gap: space.sm }}>
-                  <Button label="Continue to the check" onPress={() => session.send({ type: 'CHECKPOINT_ACK' })} />
+                <View style={{ marginTop: spacing(4), flexDirection: 'row', gap: spacing(2) }}>
+                  <Button label="continue to the check" onPress={() => session.send({ type: 'CHECKPOINT_ACK' })} />
                 </View>
               </View>
             ) : null}
@@ -501,7 +501,7 @@ export default function ReaderScreen() {
               <View>
                 <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
                   <Eyebrow>
-                    Comprehension · {quizProgress(quiz.state).current}/{quizProgress(quiz.state).total}
+                    comprehension · {quizProgress(quiz.state).current}/{quizProgress(quiz.state).total}
                   </Eyebrow>
                   {payload.generatedBy === 'remote' ? (
                     <Pill label="Model-generated" tone="gold" />
@@ -515,8 +515,8 @@ export default function ReaderScreen() {
                   : null}
 
                 {quiz.state.status === 'finished' ? (
-                  <View style={{ marginTop: space.lg }}>
-                    <Body>Scoring…</Body>
+                  <View style={{ marginTop: spacing(4) }}>
+                    <Body>scoring…</Body>
                   </View>
                 ) : null}
               </View>
@@ -524,35 +524,35 @@ export default function ReaderScreen() {
 
             {session.state.status === 'summary' ? (
               <View>
-                <Eyebrow>In your own words</Eyebrow>
+                <Eyebrow>in your own words</Eyebrow>
                 <Heading level={2} style={{ marginTop: 6 }}>Two sentences, no copying</Heading>
-                <Body style={{ marginTop: space.sm }}>
-                  Quiz: {session.state.quizScore}/{session.state.quizTotal}. Now compress the passage — this is
+                <Body style={{ marginTop: spacing(2) }}>
+                  quiz: {session.state.quizScore}/{session.state.quizTotal}. Now compress the passage — this is
                   where comprehension actually shows up.
                 </Body>
 
-                <View style={{ flexDirection: 'row', gap: 6, marginTop: space.md, flexWrap: 'wrap' }}>
+                <View style={{ flexDirection: 'row', gap: 6, marginTop: spacing(3), flexWrap: 'wrap' }}>
                   {payload.summary.rubric.map((rule) => (
                     <Pill key={rule} label={rule} />
                   ))}
                 </View>
 
                 {grading.state.status === 'drafting' || grading.state.status === 'queued' || grading.state.status === 'failed' ? (
-                  <View style={{ marginTop: space.lg }}>
+                  <View style={{ marginTop: spacing(4) }}>
                     <TextInput
                       value={grading.state.text}
                       onChangeText={(text) => grading.send({ type: 'EDIT', text })}
                       placeholder="The author argues that…"
-                      placeholderTextColor={colors.inkFaint}
+                      placeholderTextColor={colors.textMuted}
                       multiline
                       style={[styles.textArea, { minHeight: 130 }]}
                     />
-                    <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: space.sm }}>
+                    <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: spacing(2) }}>
                       <Body size={12} tone="faint">
                         {grading.state.wordCount}/{MAX_SUMMARY_WORDS} words · minimum {MIN_SUMMARY_WORDS}
                       </Body>
                       <Button
-                        label="Grade my summary"
+                        label="grade my summary"
                         compact
                         disabled={!canSubmit(grading.state)}
                         onPress={() => grading.send({ type: 'SUBMIT' })}
@@ -560,18 +560,18 @@ export default function ReaderScreen() {
                     </View>
                     {grading.state.status === 'queued' ? (
                       <Body size={12} tone="faint" style={{ marginTop: 6 }}>
-                        Saved on this device — grade it again when you are back online.
+                        saved on this device — grade it again when you are back online.
                       </Body>
                     ) : null}
                   </View>
                 ) : null}
 
                 {grading.state.status === 'submitting' ? (
-                  <Body style={{ marginTop: space.lg }}>Grading against the rubric…</Body>
+                  <Body style={{ marginTop: spacing(4) }}>grading against the rubric…</Body>
                 ) : null}
 
                 {grading.state.status === 'graded' ? (
-                  <View style={{ marginTop: space.lg }}>
+                  <View style={{ marginTop: spacing(4) }}>
                     <UICard tone="sunken">
                       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
                         <Heading level={3}>{Math.round(grading.state.result.score * 100)}%</Heading>
@@ -580,14 +580,14 @@ export default function ReaderScreen() {
                           tone={grading.state.result.passed ? 'accent' : 'gold'}
                         />
                       </View>
-                      <View style={{ gap: 6, marginTop: space.sm }}>
+                      <View style={{ gap: 6, marginTop: spacing(2) }}>
                         {grading.state.result.feedback.map((line) => (
                           <Body key={line} size={13}>• {line}</Body>
                         ))}
                       </View>
                       {grading.state.result.evidence.length > 0 ? (
-                        <View style={{ marginTop: space.md }}>
-                          <Eyebrow>What the text says</Eyebrow>
+                        <View style={{ marginTop: spacing(3) }}>
+                          <Eyebrow>what the text says</Eyebrow>
                           {grading.state.result.evidence.map((quote) => (
                             <Text key={quote} style={styles.quote}>“{quote}”</Text>
                           ))}
@@ -595,8 +595,8 @@ export default function ReaderScreen() {
                       ) : null}
                     </UICard>
 
-                    <View style={{ flexDirection: 'row', gap: space.sm, marginTop: space.lg }}>
-                      <Button label="Complete segment" onPress={() => session.send({ type: 'SUMMARY_ACCEPTED' })} />
+                    <View style={{ flexDirection: 'row', gap: spacing(2), marginTop: spacing(4) }}>
+                      <Button label="complete segment" onPress={() => session.send({ type: 'SUMMARY_ACCEPTED' })} />
                       <Button
                         label="Skip"
                         variant="ghost"
@@ -610,30 +610,30 @@ export default function ReaderScreen() {
 
             {session.state.status === 'complete' ? (
               <View>
-                <Eyebrow>Segment complete</Eyebrow>
+                <Eyebrow>segment complete</Eyebrow>
                 <Heading level={2} style={{ marginTop: 6 }}>
                   {session.state.quizScore}/{session.state.quizTotal} correct
                 </Heading>
-                <Body style={{ marginTop: space.sm }}>
+                <Body style={{ marginTop: spacing(2) }}>
                   Three cards were scheduled for review: the segment’s guiding question and its key
                   vocabulary.
                 </Body>
 
-                <UICard tone="accent" style={{ marginTop: space.lg }}>
-                  <Eyebrow>The claim to remember</Eyebrow>
+                <UICard tone="accent" style={{ marginTop: spacing(4) }}>
+                  <Eyebrow>the claim to remember</Eyebrow>
                   <Body tone="ink" size={16} style={{ marginTop: 6 }}>{payload.summary.thesis}</Body>
                 </UICard>
 
-                <View style={{ flexDirection: 'row', gap: space.sm, marginTop: space.xl, flexWrap: 'wrap' }}>
+                <View style={{ flexDirection: 'row', gap: spacing(2), marginTop: spacing(6), flexWrap: 'wrap' }}>
                   {index + 1 < segments.length ? (
                     <Button
-                      label={`Next segment (${index + 2}/${segments.length})`}
+                      label={`next segment (${index + 2}/${segments.length})`}
                       onPress={() => goToSegment(1)}
                     />
                   ) : (
-                    <Button label="Back to library" onPress={() => router.replace('/')} />
+                    <Button label="back to library" onPress={() => router.replace('/')} />
                   )}
-                  <Button label="Review now" variant="secondary" onPress={() => router.push('/review')} />
+                  <Button label="review now" variant="secondary" onPress={() => router.push('/review')} />
                 </View>
               </View>
             ) : null}
@@ -643,9 +643,9 @@ export default function ReaderScreen() {
 
       <View style={styles.footer}>
         <View style={styles.footerInner}>
-          <Body size={11} tone="faint">{session.state.status.toUpperCase()}</Body>
+          <Body size={11}>{session.state.status.toLowerCase()}</Body>
           {Platform.OS === 'web' ? (
-            <View style={{ flexDirection: 'row', gap: space.md, alignItems: 'center' }}>
+            <View style={{ flexDirection: 'row', gap: spacing(3), alignItems: 'center' }}>
               <Kbd>J</Kbd>
               <Kbd>K</Kbd>
               <Body size={11} tone="faint">segments</Body>
@@ -666,7 +666,7 @@ export default function ReaderScreen() {
       if (!item) return null;
       const revealed = state.status === 'revealed';
       return (
-        <View style={{ marginTop: space.lg }}>
+        <View style={{ marginTop: spacing(4) }}>
           <View style={{ flexDirection: 'row', gap: 6 }}>
             <Pill
               label={TIER_LABELS[item.tier]}
@@ -675,9 +675,9 @@ export default function ReaderScreen() {
             <Body size={12} tone="faint" style={{ alignSelf: 'center' }}>{TIER_HINTS[item.tier]}</Body>
           </View>
 
-          <Heading level={2} style={{ marginTop: space.md }}>{item.stem}</Heading>
+          <Heading level={2} style={{ marginTop: spacing(3) }}>{item.stem}</Heading>
 
-          <View style={{ gap: space.sm, marginTop: space.lg }}>
+          <View style={{ gap: spacing(2), marginTop: spacing(4) }}>
             {item.options.map((option, optionIndex) => {
               const isChosen = revealed && state.last.optionIndex === optionIndex;
               const isAnswer = revealed && optionIndex === item.answerIndex;
@@ -695,7 +695,7 @@ export default function ReaderScreen() {
                   <View style={styles.optionIndex}>
                     <Text style={styles.optionIndexText}>{optionIndex + 1}</Text>
                   </View>
-                  <Text style={[styles.optionText, { flex: 1 }]}>{option}</Text>
+                  <Text style={[styles.optionText, { flex: 1 }, isChosen && !isAnswer ? styles.optionTextWrong : null]}>{option}</Text>
                   {isAnswer ? <Pill label="answer" tone="accent" /> : null}
                 </Pressable>
               );
@@ -703,11 +703,11 @@ export default function ReaderScreen() {
           </View>
 
           {revealed ? (
-            <UICard tone="sunken" style={{ marginTop: space.lg }}>
-              <Eyebrow>Why</Eyebrow>
+            <UICard tone="sunken" style={{ marginTop: spacing(4) }}>
+              <Eyebrow>why</Eyebrow>
               <Body size={14} style={{ marginTop: 6 }}>{item.rationale}</Body>
               <Text style={styles.quote}>“{item.evidence}”</Text>
-              <View style={{ marginTop: space.md }}>
+              <View style={{ marginTop: spacing(3) }}>
                 <Button
                   label={state.index + 1 >= state.items.length ? 'See results' : 'Next question'}
                   onPress={() => quiz.send({ type: 'NEXT' })}
@@ -726,7 +726,7 @@ function ReaderBody({ children }: { children: React.ReactNode }) {
   return (
     <View style={{ flex: 1 }}>
       <View style={{ alignItems: 'center', flex: 1 }}>
-        <View style={{ width: '100%', maxWidth: MEASURE * 16, padding: space.lg, paddingBottom: 96 }}>
+        <View style={{ width: '100%', maxWidth: LAYOUT.content, padding: spacing(4), paddingBottom: 96 }}>
           {children}
         </View>
       </View>
@@ -749,10 +749,10 @@ function SegmentRail({
 }) {
   return (
     <View style={styles.rail}>
-      <Eyebrow>Contents</Eyebrow>
+      <Eyebrow>contents</Eyebrow>
       <Text style={styles.railTitle}>{bookTitle}</Text>
       <Body size={12} tone="faint">{author}</Body>
-      <Divider style={{ marginVertical: space.md }} />
+      <Divider style={{ marginVertical: spacing(3) }} />
       <View style={{ gap: 2 }}>
         {segments.map((segment, index) => {
           const active = index === activeIndex;
@@ -762,12 +762,12 @@ function SegmentRail({
               onPress={() => onSelect(index)}
               style={[styles.railItem, active ? styles.railItemActive : null]}
             >
-              <Text style={[styles.railIndex, active ? { color: colors.accentInk } : null]}>
+              <Text style={[styles.railIndex, active ? { color: colors.text } : null]}>
                 {(index + 1).toString().padStart(2, '0')}
               </Text>
               <Text
                 numberOfLines={2}
-                style={[styles.railLabel, active ? { color: colors.accentInk, fontWeight: '600' } : null]}
+                style={[styles.railLabel, active ? { color: colors.text, fontWeight: '600' } : null]}
               >
                 {segment.chapterTitle ?? `Segment ${index + 1}`}
               </Text>
@@ -780,94 +780,65 @@ function SegmentRail({
 }
 
 const styles = StyleSheet.create({
-  centered: { flex: 1, backgroundColor: colors.bg, alignItems: 'center', justifyContent: 'center', padding: space.lg },
+  centered: { flex: 1, backgroundColor: colors.canvas, alignItems: 'center', justifyContent: 'center', padding: spacing(4) },
   topBar: {
-    borderBottomWidth: 1,
-    borderBottomColor: colors.line,
-    backgroundColor: colors.surface,
-    paddingTop: Platform.OS === 'web' ? space.md : 52,
-    paddingHorizontal: space.lg,
-    paddingBottom: space.sm,
+    borderBottomWidth: LAYOUT.hairline,
+    borderBottomColor: colors.border,
+    backgroundColor: colors.canvas,
+    paddingTop: Platform.OS === 'web' ? spacing(3) : 52,
+    paddingHorizontal: LAYOUT.gutter,
+    paddingBottom: spacing(2),
   },
-  topBarInner: { flexDirection: 'row', alignItems: 'center', gap: space.md, maxWidth: 1180, width: '100%', alignSelf: 'center' },
-  back: { fontFamily: type.sans, fontSize: 13, color: colors.inkSoft },
-  bookTitle: { fontFamily: type.serif, fontSize: 15, color: colors.ink },
-  bookMeta: { fontFamily: type.sans, fontSize: 11, color: colors.inkFaint, marginTop: 1 },
+  topBarInner: { flexDirection: 'row', alignItems: 'center', gap: spacing(3), maxWidth: 1180, width: '100%', alignSelf: 'center' },
+  back: { ...typeStyle('label'), color: colors.textMuted },
+  bookTitle: { ...typeStyle('title'), color: colors.text },
+  bookMeta: { ...typeStyle('micro'), color: colors.textMuted, marginTop: 1 },
   rail: {
-    width: 260,
-    borderRightWidth: 1,
-    borderRightColor: colors.line,
-    padding: space.lg,
-    backgroundColor: colors.surface,
+    width: 240,
+    borderRightWidth: LAYOUT.hairline,
+    borderRightColor: colors.border,
+    padding: LAYOUT.gutter,
+    backgroundColor: colors.canvas,
   },
-  railTitle: { fontFamily: type.serif, fontSize: 17, color: colors.ink, marginTop: 4 },
+  railTitle: { ...typeStyle('title'), color: colors.text, marginTop: spacing(1) },
   railItem: {
-    flexDirection: 'row',
-    gap: space.sm,
-    paddingVertical: 9,
-    paddingHorizontal: space.sm,
-    borderRadius: radius.sm,
+    flexDirection: 'row', gap: spacing(2), paddingVertical: spacing(2), paddingHorizontal: spacing(2),
+    borderLeftWidth: 2, borderLeftColor: 'transparent',
   },
-  railItemActive: { backgroundColor: colors.accentSoft },
-  railIndex: { fontFamily: type.mono, fontSize: 11, color: colors.inkFaint, marginTop: 2 },
-  railLabel: { fontFamily: type.sans, fontSize: 13, color: colors.inkSoft, flex: 1, lineHeight: 18 },
+  railItemActive: { borderLeftColor: colors.text },
+  railIndex: { ...typeStyle('micro', 'mono'), color: colors.textMuted, marginTop: 2 },
+  railLabel: { ...typeStyle('label'), color: colors.textMuted, flex: 1 },
   option: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: space.sm,
-    borderWidth: 1,
-    borderColor: colors.line,
-    backgroundColor: colors.surface,
-    borderRadius: radius.md,
-    paddingVertical: 12,
-    paddingHorizontal: space.md,
+    flexDirection: 'row', alignItems: 'center', gap: spacing(3), minHeight: LAYOUT.row,
+    borderTopWidth: LAYOUT.hairline, borderTopColor: colors.border,
+    paddingVertical: spacing(3), paddingHorizontal: spacing(3),
   },
-  optionCorrect: { borderColor: colors.accent, backgroundColor: colors.accentSoft },
-  optionWrong: { borderColor: colors.danger, backgroundColor: colors.dangerSoft },
+  optionCorrect: { backgroundColor: colors.inverse, borderTopColor: colors.inverse },
+  optionWrong: { borderTopColor: colors.borderStrong, opacity: 0.6 },
   optionIndex: {
-    width: 22,
-    height: 22,
-    borderRadius: 11,
-    borderWidth: 1,
-    borderColor: colors.line,
-    alignItems: 'center',
-    justifyContent: 'center',
+    width: 22, height: 22, borderRadius: RADII.full, borderWidth: 1,
+    borderColor: colors.borderStrong, alignItems: 'center', justifyContent: 'center',
   },
-  optionIndexText: { fontFamily: type.mono, fontSize: 11, color: colors.inkSoft },
-  optionText: { fontFamily: type.sans, fontSize: 15, color: colors.ink, lineHeight: 21 },
+  optionIndexText: { ...typeStyle('micro', 'mono'), color: colors.textMuted, textAlign: 'center' },
+  optionText: { ...typeStyle('title'), color: colors.text, flex: 1 },
+  optionTextWrong: { textDecorationLine: 'line-through', color: colors.textMuted },
   quote: {
-    fontFamily: type.serif,
-    fontStyle: 'italic',
-    fontSize: 14,
-    lineHeight: 22,
-    color: colors.inkSoft,
-    marginTop: space.sm,
-    borderLeftWidth: 2,
-    borderLeftColor: colors.line,
-    paddingLeft: space.sm,
+    ...typeStyle('body'), color: colors.textMuted, marginTop: spacing(2),
+    borderLeftWidth: 1, borderLeftColor: colors.borderStrong, paddingLeft: spacing(3),
   },
   textArea: {
-    borderWidth: 1,
-    borderColor: colors.line,
-    backgroundColor: colors.surface,
-    borderRadius: radius.md,
-    padding: space.md,
-    fontFamily: type.sans,
-    fontSize: 15,
-    lineHeight: 22,
-    color: colors.ink,
-    minHeight: 90,
-    textAlignVertical: 'top',
+    borderBottomWidth: 2, borderBottomColor: colors.borderStrong, backgroundColor: 'transparent',
+    paddingVertical: spacing(3), paddingHorizontal: 0, fontFamily: typeStyle('body').fontFamily,
+    fontSize: 15, lineHeight: 24, color: colors.text, minHeight: 90, textAlignVertical: 'top',
   },
   vocabRow: {
-    flexDirection: 'row',
-    borderWidth: 1,
-    borderColor: colors.line,
-    backgroundColor: colors.surface,
-    borderRadius: radius.md,
-    padding: space.md,
+    flexDirection: 'row', borderTopWidth: LAYOUT.hairline, borderTopColor: colors.border,
+    paddingVertical: spacing(3),
   },
-  vocabTerm: { fontFamily: type.serif, fontSize: 18, color: colors.ink },
-  footer: { borderTopWidth: 1, borderTopColor: colors.line, backgroundColor: colors.surface, paddingVertical: 6, paddingHorizontal: space.lg },
+  vocabTerm: { ...typeStyle('title'), color: colors.text },
+  footer: {
+    borderTopWidth: LAYOUT.hairline, borderTopColor: colors.border, backgroundColor: colors.canvas,
+    paddingVertical: spacing(1), paddingHorizontal: LAYOUT.gutter,
+  },
   footerInner: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', maxWidth: 1180, width: '100%', alignSelf: 'center' },
 });

@@ -17,9 +17,10 @@ import {
   Pill,
   ProgressBar,
   Screen,
+  Stat,
   Kbd,
 } from '../ui/components';
-import { colors, radius, space, type } from '../ui/tokens';
+import { colors, radius, space, type, typeStyle } from '../ui/tokens';
 import { useKeyboard } from '../ui/useKeyboard';
 
 /**
@@ -110,24 +111,30 @@ export default function ReviewScreen() {
 
   return (
     <Screen maxWidth={720}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+      <View style={{ flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: 16 }}>
         <View>
-          <Eyebrow>Review</Eyebrow>
-          <Heading>What you almost forgot</Heading>
+          <Eyebrow>review</Eyebrow>
+          <Heading style={{ marginTop: 6 }}>what you almost forgot</Heading>
         </View>
-        <Button label="Done" variant="ghost" onPress={() => router.replace('/')} />
+        <Button label="done" variant="quiet" compact onPress={() => router.replace('/')} />
       </View>
+      {total > 0 ? (
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginTop: 32 }}>
+          <Stat value={String(total).padStart(2, '0')} label="cards in this queue" />
+          <Stat value={String('graded' in review.state ? review.state.graded : 0).padStart(2, '0')} label="graded so far" style={{ alignItems: 'flex-end' }} />
+        </View>
+      ) : null}
 
       {review.state.status === 'loading' ? (
-        <Body style={{ marginTop: space.xl }}>Loading your queue…</Body>
+        <Body style={{ marginTop: space.xl }}>loading your queue…</Body>
       ) : null}
 
       {review.state.status === 'empty' ? (
         <View style={{ marginTop: space.xl }}>
           <EmptyState
-            title="Nothing due right now"
+            title="nothing due right now"
             body="Cards come back on a spaced schedule (1 day, 6 days, then widening). Finish a segment and its recall cards will land here."
-            action={<Button label="Back to library" onPress={() => router.replace('/')} />}
+            action={<Button label="back to library" onPress={() => router.replace('/')} />}
           />
         </View>
       ) : null}
@@ -137,7 +144,7 @@ export default function ReviewScreen() {
           <View style={{ marginBottom: space.md }}>
             <ProgressBar value={position / Math.max(1, total)} />
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 6 }}>
-              <Body size={12} tone="faint">Card {position} of {total}</Body>
+              <Body size={12} tone="faint">card {position} of {total}</Body>
               <Body size={12} tone="faint">
                 ease {card.ease.toFixed(2)} · {card.reps} reps{card.lapses > 0 ? ` · ${card.lapses} lapses` : ''}
               </Body>
@@ -146,7 +153,7 @@ export default function ReviewScreen() {
 
           <UICard>
             <View style={{ flexDirection: 'row', gap: 6 }}>
-              <Pill label={card.kind === 'vocab' ? 'Vocabulary' : 'Recall'} tone={card.kind === 'vocab' ? 'accent' : 'neutral'} />
+              <Pill label={card.kind === 'vocab' ? 'Vocabulary' : 'Recall'} tone="neutral" />
             </View>
             <Heading level={2} style={{ marginTop: space.md }}>{card.prompt}</Heading>
 
@@ -156,13 +163,13 @@ export default function ReviewScreen() {
 
             {revealed ? (
               <View style={{ marginTop: space.lg }}>
-                <View style={{ height: 1, backgroundColor: colors.line, marginBottom: space.md }} />
+                <View style={{ height: 1, backgroundColor: colors.border, marginBottom: space.md }} />
                 <Eyebrow>Answer</Eyebrow>
                 <Body tone="ink" size={16} style={{ marginTop: 6 }}>{card.answer}</Body>
                 {card.context ? <Text style={styles.context}>“{card.context}”</Text> : null}
                 {nextDue ? (
                   <Body size={12} tone="faint" style={{ marginTop: space.sm }}>
-                    Last grade scheduled this card {nextDue}.
+                    last grade scheduled this card {nextDue}.
                   </Body>
                 ) : null}
               </View>
@@ -172,19 +179,16 @@ export default function ReviewScreen() {
           {revealed ? (
             <View style={{ marginTop: space.lg }}>
               <Body size={12} tone="faint" style={{ marginBottom: space.sm }}>
-                How well did you recall it? Be honest — the schedule is only as good as the grade.
+                how well did you recall it? the schedule is only as good as the grade.
               </Body>
               <View style={{ flexDirection: 'row', gap: space.sm, flexWrap: 'wrap' }}>
                 {GRADE_OPTIONS.map((option) => (
                   <Pressable
                     key={option.grade}
                     onPress={() => grade(option.grade)}
-                    style={[
-                      styles.gradeButton,
-                      option.grade < 3 ? { borderColor: '#E8C7BE', backgroundColor: colors.dangerSoft } : null,
-                    ]}
+                    style={styles.gradeButton}
                   >
-                    <Text style={[styles.gradeLabel, option.grade < 3 ? { color: colors.danger } : null]}>
+                    <Text style={styles.gradeLabel}>
                       {option.label}
                     </Text>
                     <Text style={styles.gradeHint}>{option.hint}</Text>
@@ -201,7 +205,7 @@ export default function ReviewScreen() {
             </View>
           ) : (
             <View style={{ marginTop: space.lg, flexDirection: 'row', gap: space.sm, alignItems: 'center' }}>
-              <Button label="Show answer" onPress={() => review.send({ type: 'REVEAL' })} />
+              <Button label="show answer" onPress={() => review.send({ type: 'REVEAL' })} />
               <Kbd>Space</Kbd>
             </View>
           )}
@@ -211,14 +215,14 @@ export default function ReviewScreen() {
       {review.state.status === 'finished' ? (
         <View style={{ marginTop: space.xl }}>
           <UICard tone="accent">
-            <Eyebrow>Session complete</Eyebrow>
+            <Eyebrow>session complete</Eyebrow>
             <Heading level={2} style={{ marginTop: 6 }}>{review.state.graded} cards reviewed</Heading>
             <Body style={{ marginTop: space.sm }}>
               Cards graded “Again” are back tomorrow. The rest move out to 6 days and beyond.
             </Body>
             <View style={{ flexDirection: 'row', gap: space.sm, marginTop: space.lg }}>
-              <Button label="Reload queue" variant="secondary" onPress={() => review.send({ type: 'RELOAD' })} />
-              <Button label="Back to library" onPress={() => router.replace('/')} />
+              <Button label="reload queue" variant="secondary" onPress={() => review.send({ type: 'RELOAD' })} />
+              <Button label="back to library" onPress={() => router.replace('/')} />
             </View>
           </UICard>
         </View>
@@ -234,24 +238,23 @@ export default function ReviewScreen() {
 
 const styles = StyleSheet.create({
   context: {
-    fontFamily: type.serif,
-    fontStyle: 'italic',
-    fontSize: 14,
-    color: colors.inkSoft,
-    lineHeight: 22,
+    ...typeStyle('body'),
+    color: colors.textMuted,
     marginTop: space.md,
   },
   gradeButton: {
     flex: 1,
-    minWidth: 110,
+    minWidth: 100,
+    minHeight: 64,
     borderWidth: 1,
-    borderColor: colors.line,
-    backgroundColor: colors.surface,
-    borderRadius: radius.md,
-    paddingVertical: 10,
+    borderColor: colors.borderStrong,
+    backgroundColor: 'transparent',
+    borderRadius: radius.sm,
+    paddingVertical: space.md,
     paddingHorizontal: space.md,
     alignItems: 'center',
+    justifyContent: 'center',
   },
-  gradeLabel: { fontFamily: type.sans, fontSize: 14, fontWeight: '600', color: colors.ink },
-  gradeHint: { fontFamily: type.sans, fontSize: 11, color: colors.inkFaint, marginTop: 2 },
+  gradeLabel: { ...typeStyle('label'), color: colors.text },
+  gradeHint: { ...typeStyle('micro'), color: colors.textMuted, marginTop: 2 },
 });
