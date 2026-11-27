@@ -36,3 +36,7 @@ new entry marking the old one superseded.
   the token-level dark appearance could never reach a native device.
 - Evidence: `npm run check` exit 0, 39/39 tests; `npx expo config --type public`
   prints `userInterfaceStyle: 'automatic'` and `backgroundColor: '#fcfcfc'`.
+## 2026-11-27 — portfolio README
+
+- Restructured the README as a portfolio showcase around the seven state machines; kept the full npm run and check block.
+- Evidence: `docs/mocks/2026-11-16-constrained/shot-library.png` captured from the running app on :8082, plus package.json scripts.
